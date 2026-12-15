@@ -44,6 +44,10 @@ export function getMessageSender(): MessageSender | null {
   return messageSender;
 }
 
+export function getWebviewSender(): WebviewSender | null {
+  return webviewSender;
+}
+
 /**
  * Send message to the current webview context (or broadcast if no context)
  * This is the primary function handlers should use - it automatically

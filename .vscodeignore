@@ -90,6 +90,7 @@ node_modules/**
 !media/**
 !syntaxes/**
 !language-configuration.json
+!skills/**
 
 # Exclude source maps from dist
 dist/**/*.map

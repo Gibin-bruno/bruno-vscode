@@ -35,6 +35,9 @@ import { BrunoEditorProvider, registerScriptErrorSourceHandler } from './editors
 import { NativeSidebarViewProvider } from './views/NativeSidebarViewProvider';
 import { SidebarDragAndDropController } from './views/SidebarDragAndDropController';
 import { registerSidebarCommands } from './commands/sidebar-commands';
+import { registerMcpCommands } from './commands/mcp-commands';
+import { registerMcpServerDefinitionProvider } from './mcp/server-definition-provider';
+import { registerTools } from './tools';
 import { OpenedCollections } from './store/opened-collections';
 import { WorkspaceCollectionsProvider } from './views/WorkspaceCollectionsProvider';
 import { LogsViewProvider } from './views/LogsViewProvider';
@@ -210,6 +213,11 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(nativeSidebarView, nativeSidebarProvider, openedCollections);
   registerSidebarCommands(context, nativeSidebarProvider, nativeSidebarView, openedCollections);
   carryOverLegacyOpenedCollections(context, openedCollections);
+
+  // AI agents: the Bruno MCP server for collection files, extension tools for what only this window knows
+  registerMcpServerDefinitionProvider(context, nativeSidebarProvider, openedCollections);
+  registerMcpCommands(context);
+  registerTools(context, nativeSidebarProvider, nativeSidebarView, openedCollections);
 }
 
 /**

@@ -18,7 +18,7 @@
     "workspace"
   ],
   "engines": {
-    "vscode": "^1.82.0"
+    "vscode": "^1.101.0"
   },
   "categories": [
     "Testing",
@@ -40,10 +40,170 @@
   "activationEvents": [
     "workspaceContains:**/bruno.json",
     "workspaceContains:**/opencollection.yaml",
-    "workspaceContains:**/opencollection.yml"
+    "workspaceContains:**/opencollection.yml",
+    "onLanguageModelTool:bruno_getContext",
+    "onLanguageModelTool:bruno_sendRequest",
+    "onLanguageModelTool:bruno_openRequest",
+    "onLanguageModelTool:bruno_openCollection"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "bruno.mcp",
+        "label": "Bruno"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "bruno_getContext",
+        "toolReferenceName": "bruno_getContext",
+        "displayName": "Bruno: Get Context",
+        "userDescription": "Lists the Bruno collections open in the sidebar, their environments and the request open in the editor.",
+        "modelDescription": "Lists the Bruno API collections open in this VS Code window with their absolute paths, environments and active environment, plus the Bruno request open in the editor and the active global environment. Call this first to get the collectionPath and request path to pass to the Bruno MCP tools (list_requests, get_request, execute_request, write_request) or to bruno_sendRequest. Read-only.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(folder-library)",
+        "tags": [
+          "bruno",
+          "api"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "bruno_sendRequest",
+        "toolReferenceName": "bruno_sendRequest",
+        "displayName": "Bruno: Send Request",
+        "userDescription": "Sends a request from a Bruno collection with the environment, secrets, OAuth2 tokens and cookies the Bruno editor has.",
+        "modelDescription": "Sends one request from a Bruno collection the way the Bruno editor does: with the collection's active environment (or the one named), decrypted secret variables, OAuth2 tokens, cookies, the active global environment and runtime variables held by the VS Code extension, running pre-request and post-response scripts, tests and assertions. Returns status, response headers, body (cut at 20 KB), and the failed assertions and tests. Prefer this over the Bruno MCP tool execute_request when the request needs values only the editor has (secrets, OAuth2 tokens, cookies) or the user wants it sent as in Bruno; execute_request is fine otherwise. Writes nothing.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(send)",
+        "tags": [
+          "bruno",
+          "api",
+          "http"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "string",
+              "description": "Collection name or absolute path, as listed by bruno_getContext."
+            },
+            "path": {
+              "type": "string",
+              "description": "Request path relative to the collection, e.g. \"users/Get User.bru\" (the extension may be left out)."
+            },
+            "environment": {
+              "type": "string",
+              "description": "Environment name. Defaults to the environment selected in the Bruno editor for this collection."
+            }
+          },
+          "required": [
+            "collection",
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "bruno_openRequest",
+        "toolReferenceName": "bruno_openRequest",
+        "displayName": "Bruno: Open Request",
+        "userDescription": "Opens a request in the Bruno request editor and shows it in the sidebar.",
+        "modelDescription": "Opens a request file from a Bruno collection in the Bruno request editor and reveals it in the Bruno sidebar so the user can see or edit it. Use after creating or changing a request with the Bruno MCP tools. Read-only.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(go-to-file)",
+        "tags": [
+          "bruno",
+          "api"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "string",
+              "description": "Collection name or absolute path, as listed by bruno_getContext."
+            },
+            "path": {
+              "type": "string",
+              "description": "Request path relative to the collection, e.g. \"users/Get User.bru\"."
+            }
+          },
+          "required": [
+            "collection",
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "bruno_openCollection",
+        "toolReferenceName": "bruno_openCollection",
+        "displayName": "Bruno: Open Collection",
+        "userDescription": "Adds a collection folder to the Bruno sidebar.",
+        "modelDescription": "Adds a Bruno collection folder (one holding bruno.json or opencollection.yml) to the Bruno sidebar, which also makes it available to the Bruno MCP server. Use when the user names a collection folder that bruno_getContext does not list.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(folder-opened)",
+        "tags": [
+          "bruno",
+          "api"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Absolute path of the collection folder."
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      }
+    ],
+    "chatSkills": [
+      {
+        "path": "./skills/bruno/SKILL.md"
+      }
+    ],
+    "configuration": {
+      "title": "Bruno",
+      "properties": {
+        "bruno.mcp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Register the Bruno MCP server (@usebruno/mcp) with VS Code so agents such as Copilot can work with the collections open in the Bruno sidebar."
+        },
+        "bruno.mcp.command": {
+          "type": "string",
+          "default": "npx",
+          "description": "Command that starts the Bruno MCP server."
+        },
+        "bruno.mcp.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-y",
+            "@usebruno/mcp@0.1.0"
+          ],
+          "description": "Arguments for the Bruno MCP server command. The extension appends --collection for every collection open in the sidebar."
+        },
+        "bruno.mcp.inheritEnv": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pass the whole shell environment to requests run by the Bruno MCP server as process.env (--inherit-env)."
+        },
+        "bruno.mcp.autoDiscovery": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let the Bruno MCP server also pick up the collections last opened in the Bruno desktop app."
+        }
+      }
+    },
     "icons": {
       "bruno-method-get": {
         "description": "HTTP GET request",
@@ -451,6 +611,16 @@
         "title": "Delete",
         "category": "Bruno",
         "icon": "$(trash)"
+      },
+      {
+        "command": "bruno.mcp.setupOtherClients",
+        "title": "Set up Bruno MCP for other AI clients",
+        "category": "Bruno"
+      },
+      {
+        "command": "bruno.mcp.showServer",
+        "title": "Show Bruno MCP server",
+        "category": "Bruno"
       }
     ],
     "menus": {
@@ -884,7 +1054,7 @@
     "@types/react-dom": "^18.2.0",
     "@types/styled-components": "^5.1.26",
     "@types/uuid": "^10.0.0",
-    "@types/vscode": "^1.80.0",
+    "@types/vscode": "^1.101.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",

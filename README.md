@@ -41,6 +41,17 @@ The extension provides a comprehensive set of features for API development and t
 3. Use **Create Collection** or **Open Collection** to get started
 4. Right-click folders and requests in the sidebar for context menu actions
 
+## Use with GitHub Copilot and AI agents
+
+The extension works with [Bruno MCP](https://www.npmjs.com/package/@usebruno/mcp), the Model Context Protocol server for Bruno collections, and adds the pieces only VS Code knows.
+
+- **Bruno MCP server, registered for you.** With the extension installed, VS Code lists a `Bruno` MCP server (started with `npx -y @usebruno/mcp`) that sees every collection open in the Bruno sidebar. Copilot agent mode gets its tools for listing, reading, writing and running requests; no `mcp.json` to edit. Start or inspect it with **Bruno: Show Bruno MCP server**, and tune it under the `bruno.mcp.*` settings (turn it off, change the command, pass `--inherit-env`).
+- **Editor tools for Copilot.** `#bruno_getContext` lists the open collections, their environments and the request in the editor; `#bruno_sendRequest` sends a request with the environment, secrets, OAuth2 tokens and cookies the editor holds; `#bruno_openRequest` and `#bruno_openCollection` show things in the Bruno editor and sidebar.
+- **A skill that teaches the agent Bruno files** (collection layout, `.bru` and YAML requests, scripts, tests, assertions) and when to use which tool.
+- **Other clients.** For Claude Code, Cursor, Codex or Claude Desktop run **Bruno: Set up Bruno MCP for other AI clients**, which runs the server's own `setup` command in a terminal.
+
+Requests sent through the MCP server run with the Bruno CLI, so they do not see secret values, OAuth2 tokens or cookies kept by the editor; use `#bruno_sendRequest` for those. Response headers and bodies come back to the agent unmasked apart from known secret values, so treat agent output as you would the Bruno response pane.
+
 ## Related Projects
 
 - **[Bruno Desktop](https://github.com/usebruno/bruno)** - The main Bruno desktop application
