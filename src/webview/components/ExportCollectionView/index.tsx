@@ -6,6 +6,8 @@ import Bruno from 'components/Bruno';
 import OpenCollectionIcon from 'components/Icons/OpenCollectionIcon';
 import { cloneDeep, each, get } from 'lodash';
 import { findCollectionByUid, areItemsLoading } from 'utils/collections/index';
+import { multiLineMsg } from 'utils/common';
+import { formatIpcError } from 'utils/common/error';
 import { ipcRenderer } from 'utils/ipc';
 import toast from 'react-hot-toast';
 import type { RootState } from 'providers/ReduxStore';
@@ -287,7 +289,7 @@ const ExportCollectionView: React.FC<ExportCollectionViewProps> = ({ collection 
       }
     } catch (error) {
       console.error('Error exporting collection:', error);
-      toast.error('Failed to export collection');
+      toast.error(multiLineMsg('Failed to export collection', formatIpcError(error)));
     } finally {
       setIsExporting(false);
     }
@@ -315,7 +317,7 @@ const ExportCollectionView: React.FC<ExportCollectionViewProps> = ({ collection 
       }
     } catch (error) {
       console.error('Error exporting collection:', error);
-      toast.error('Failed to export collection');
+      toast.error(multiLineMsg('Failed to export collection', formatIpcError(error)));
     } finally {
       setIsExporting(false);
     }
