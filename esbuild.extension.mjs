@@ -169,7 +169,9 @@ const buildOptions = {
   external: Array.from(externalPackages),
   plugins: [patchNodeVmPlugin, bypassPnPPlugin],
   define: {
-    'process.env.NODE_ENV': isWatch ? '"development"' : '"production"'
+    'process.env.NODE_ENV': isWatch ? '"development"' : '"production"',
+    // Telemetry is sent only by a build that was given a key (src/extension/telemetry)
+    'process.env.POSTHOG_API_KEY': JSON.stringify(process.env.POSTHOG_API_KEY || '')
   }
 };
 

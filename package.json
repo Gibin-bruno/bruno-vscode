@@ -44,6 +44,21 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Bruno",
+      "properties": {
+        "bruno.telemetry.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Let Bruno send anonymous usage data: at most one event a day, with the operating system, the Bruno version and the editor's name and version. Nothing is sent when `#telemetry.telemetryLevel#` does not allow usage data. See [what Bruno collects](https://github.com/usebruno/bruno-vscode#telemetry).",
+          "tags": [
+            "telemetry",
+            "usesOnlineServices"
+          ]
+        }
+      }
+    },
     "icons": {
       "bruno-method-get": {
         "description": "HTTP GET request",

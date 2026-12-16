@@ -43,6 +43,7 @@ import { registerTreeCommands, registerMainCommands } from './commands';
 import { registerDirtyStateHandlers, registerSaveHandler } from './editors/dirty-state-manager';
 import { createOAuth2UriHandler } from './ipc/network/authorize-user-in-system-browser';
 import { openTransientRequestPanel } from './panels/transient-request-panel';
+import { setupTelemetry } from './telemetry';
 
 import type { NewTransientRequest } from '../utils/collection';
 
@@ -114,6 +115,7 @@ export function activate(context: vscode.ExtensionContext): void {
   cookiesStore.initializeCookies();
   setupMessageBroadcaster();
   registerIpcHandlers();
+  setupTelemetry(context);
 
   // Webviews hear of every change to the global environments, made in this window or another one
   context.subscriptions.push(

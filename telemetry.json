@@ -1,0 +1,35 @@
+{
+  "events": {
+    "bruno-api-client.bruno/start": {
+      "comment": "Sent at most once a day, when the extension is active in a window. An anonymous visit counter.",
+      "owner": "Bruno",
+      "os": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Platform of the machine the extension runs on: darwin, win32 or linux."
+      },
+      "version": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Version of the Bruno extension."
+      },
+      "vscodeVersion": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Version of the editor the extension runs in."
+      },
+      "appName": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Name of the editor the extension runs in, for example Visual Studio Code."
+      }
+    }
+  },
+  "commonProperties": {
+    "distinct_id": {
+      "classification": "EndUserPseudonymizedInformation",
+      "purpose": "FeatureInsight",
+      "comment": "The anonymous machine id the editor generates for telemetry (vscode.env.machineId). It tells one installation from another and holds no personal information."
+    }
+  }
+}

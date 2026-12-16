@@ -125,6 +125,14 @@ export const commands = {
 
 export const ExtensionContext = {};
 
+export const version = '1.82.0';
+
+export enum ExtensionMode {
+  Production = 1,
+  Development = 2,
+  Test = 3
+}
+
 export enum ConfigurationTarget {
   Global = 1,
   Workspace = 2,

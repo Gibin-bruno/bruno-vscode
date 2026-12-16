@@ -364,15 +364,6 @@ declare module 'uuid' {
   export function v4(): string;
 }
 
-declare module 'posthog-node' {
-  export default class PostHog {
-    constructor(apiKey: string, options?: object);
-    capture(event: object): void;
-    identify(event: object): void;
-    shutdown(): void;
-  }
-}
-
 declare module 'jsonschema' {
   export class Validator {
     validate(instance: unknown, schema: object): { valid: boolean; errors: unknown[] };
