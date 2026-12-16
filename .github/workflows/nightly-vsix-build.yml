@@ -59,8 +59,13 @@ jobs:
         run: |
           npm install --legacy-peer-deps
 
+      # The PostHog project the build reports to. Without the secret the build sends no
+      # telemetry; without the variable it reports to PostHog's US host.
       - name: Package VSIX
         shell: bash
+        env:
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
         run: |
           npm run package
 

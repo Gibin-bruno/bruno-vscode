@@ -101,6 +101,14 @@ describe('telemetry', () => {
     expect(capture).toHaveBeenCalledTimes(2);
   });
 
+  test('reports to the host the build was given', () => {
+    vi.stubEnv('POSTHOG_HOST', 'https://eu.i.posthog.com');
+
+    activate();
+
+    expect(PostHog).toHaveBeenCalledWith('phc_test', expect.objectContaining({ host: 'https://eu.i.posthog.com' }));
+  });
+
   test('telemetry.json declares exactly the event and properties that are sent', () => {
     activate();
 

@@ -117,8 +117,10 @@ most once a day (the day last reported is the `globalState` key `bruno.telemetry
 as in the desktop app. It goes through `vscode.env.createTelemetryLogger`, so
 `telemetry.telemetryLevel` is honoured and the event is echoed to the "Extension Telemetry" output
 channel; the sender behind the logger is PostHog and also honours `bruno.telemetry.enabled`. Only
-an installed build made with `POSTHOG_API_KEY` in the environment (an esbuild `define`) sends: a
-development or test host never does. An event or property added there is also added to
+an installed build made with `POSTHOG_API_KEY` in the environment (an esbuild `define`, as is
+`POSTHOG_HOST` for a project outside PostHog's US region) sends: a development or test host never
+does. The nightly workflow takes both from the repository's `POSTHOG_API_KEY` secret and
+`POSTHOG_HOST` variable. An event or property added there is also added to
 `telemetry.json` (what `code --telemetry` prints; the unit test compares the two) and to the
 README's Telemetry section. Nothing from a collection, request, response or store is ever a
 property.

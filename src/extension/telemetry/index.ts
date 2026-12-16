@@ -13,8 +13,8 @@
 import * as vscode from 'vscode';
 import { PostHog } from 'posthog-node';
 
-// PostHog's US ingestion endpoint, where the desktop app reports
-const POSTHOG_HOST = 'https://us.i.posthog.com';
+// PostHog's US ingestion endpoint, where the desktop app reports; a project in another region is built with POSTHOG_HOST
+const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
 const LAST_START_DAY_KEY = 'bruno.telemetry.lastStartDay';
 const START_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -26,7 +26,7 @@ const isEnabledInSettings = (): boolean => {
  * The logger's way out to PostHog. Only the logger calls it: the telemetry level check and the
  * data cleaning happen there.
  */
-function createPostHogSender(apiKey: string): vscode.TelemetrySender {
+function createPostHogSender(apiKey: string, host: string): vscode.TelemetrySender {
   let client: PostHog | undefined;
 
   return {
@@ -37,7 +37,7 @@ function createPostHogSender(apiKey: string): vscode.TelemetrySender {
 
       if (!client) {
         // An event is rare, so each one is sent as it comes instead of waiting for a batch
-        client = new PostHog(apiKey, { host: POSTHOG_HOST, flushAt: 1 });
+        client = new PostHog(apiKey, { host, flushAt: 1 });
       }
 
       // machineId is the anonymous id VS Code generates for telemetry
@@ -60,7 +60,8 @@ export function setupTelemetry(context: vscode.ExtensionContext): void {
     return;
   }
 
-  const logger = vscode.env.createTelemetryLogger(createPostHogSender(apiKey), {
+  const host = process.env.POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
+  const logger = vscode.env.createTelemetryLogger(createPostHogSender(apiKey, host), {
     ignoreBuiltInCommonProperties: true,
     ignoreUnhandledErrors: true,
     additionalCommonProperties: {
