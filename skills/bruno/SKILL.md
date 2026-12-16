@@ -32,5 +32,6 @@ Scripts and tests are JavaScript. `req` is the request (`req.setHeader`, `req.ge
 - `bruno_sendRequest` (extension): sends a request the way the Bruno editor does, with the selected environment, decrypted secret values, OAuth2 tokens, cookies and the active global environment that only the editor holds. Use it when the request needs any of those or the user asks to send it from Bruno; `execute_request` is fine otherwise. Secret values are redacted in its output.
 - `bruno_openRequest` (extension): shows a request in the Bruno editor and sidebar. Use it after creating or changing one so the user can see it.
 - `bruno_openCollection` (extension): adds a collection folder to the sidebar, which also hands it to the MCP server.
+- `bruno_openTransientRequest` (extension): opens a new unsaved request in a Bruno request panel, empty or filled from a curl command, for the user to try, edit and save. Nothing is written to a collection; use `write_request` for that.
 
 Keep requests and folders where the user keeps them, never edit `environments/` secrets by value, and tell the user when a request ran without an environment because none was selected.

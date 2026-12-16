@@ -247,7 +247,7 @@ type CurlRequest = NewTransientRequest & {
  * headers, body and basic auth, with the URL's query and path params. It is GraphQL when the URL ends in /graphql or the
  * content type says so, the rule the webview's New Request form applies.
  */
-function getRequestFromCurl(command: string): CurlRequest | undefined {
+export function getRequestFromCurl(command: string): CurlRequest | undefined {
   const probe = getRequestFromCurlCommand(command);
   const contentType = probe?.headers?.find((header) => header.name.toLowerCase() === 'content-type')?.value;
   const isGraphql = probe?.url.endsWith('/graphql') || (typeof contentType === 'string' && contentType.includes('application/graphql'));

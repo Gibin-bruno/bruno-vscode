@@ -81,17 +81,13 @@ async function ensureScratchCollection(context: vscode.ExtensionContext): Promis
   return { uid: generateUidBasedOnHash(dir.fsPath), path: dir.fsPath };
 }
 
-/** Open a new unsaved request in the Scratch collection, named "Untitled N". */
-export async function openScratchRequest(context: vscode.ExtensionContext, create: NewTransientRequest): Promise<void> {
+/** Open a new unsaved request in the Scratch collection, named "Untitled N"; returns that name. */
+export async function openScratchRequest(context: vscode.ExtensionContext, create: NewTransientRequest): Promise<string> {
   const scratch = await ensureScratchCollection(context);
-  await openTransientRequestPanel(
-    context,
-    uuid(),
-    nextTransientName(scratch.uid),
-    scratch.uid,
-    scratch.path,
-    create
-  );
+  const name = nextTransientName(scratch.uid);
+  await openTransientRequestPanel(context, uuid(), name, scratch.uid, scratch.path, create);
+
+  return name;
 }
 
 export async function openTransientRequestPanel(

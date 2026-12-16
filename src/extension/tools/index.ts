@@ -5,6 +5,7 @@ import type { Entity, NativeSidebarViewProvider } from '../views/NativeSidebarVi
 import { GetContextTool } from './get-context';
 import { OpenCollectionTool } from './open-collection';
 import { OpenRequestTool } from './open-request';
+import { OpenTransientRequestTool } from './open-transient-request';
 import { SendRequestTool } from './send-request';
 
 /**
@@ -23,6 +24,7 @@ export function registerTools(
     vscode.lm.registerTool('bruno_getContext', new GetContextTool(sidebar)),
     vscode.lm.registerTool('bruno_sendRequest', new SendRequestTool(sidebar)),
     vscode.lm.registerTool('bruno_openRequest', new OpenRequestTool(sidebar, treeView)),
-    vscode.lm.registerTool('bruno_openCollection', new OpenCollectionTool(sidebar, treeView, openedCollections))
+    vscode.lm.registerTool('bruno_openCollection', new OpenCollectionTool(sidebar, treeView, openedCollections)),
+    vscode.lm.registerTool('bruno_openTransientRequest', new OpenTransientRequestTool(context))
   );
 }

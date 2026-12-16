@@ -247,6 +247,7 @@ Parity and safety for `bruno_sendRequest`:
   tool keeps its runtime events away from the editor, because the webview only takes a
   response from its own send call and would otherwise stay in the loading state. Showing it
   needs the webview to accept a `response-received` event.
-- Whether to build the curl tool in the extension until `import_curl` exists upstream.
+- The curl tool is built as `bruno_openTransientRequest`: it opens an unsaved request from a
+  curl command rather than writing a file, so it does not overlap with a future `import_curl`.
 - The tests in F: a Vitest spec for the definition builder and masking, one Playwright spec
   for the server listing.

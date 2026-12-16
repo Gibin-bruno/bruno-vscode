@@ -14,14 +14,16 @@ Implements `docs/copilot-and-mcp-plan.md` on top of `main` at 44f86f2 (2026-12-1
   settings change, so VS Code restarts the server with the new list. Settings:
   `bruno.mcp.enabled`, `bruno.mcp.command`, `bruno.mcp.args`, `bruno.mcp.inheritEnv`,
   `bruno.mcp.autoDiscovery`.
-- **Four language model tools** (`src/extension/tools/`): `bruno_getContext` (open collections
+- **Five language model tools** (`src/extension/tools/`): `bruno_getContext` (open collections
   with absolute paths, environments, the environment selected in the editor, the active global
   environment, the request open in the editor), `bruno_sendRequest` (the editor's runtime with
   the selected or named environment, decrypted secrets, OAuth2 tokens, cookies, global and
   runtime variables; scripts, tests and assertions run; secret values scrubbed from the output;
   bodies cut at 20 KB; confirmation before sending; cancellation honoured),
-  `bruno_openRequest` (Bruno editor plus sidebar reveal) and `bruno_openCollection` (adds a
-  folder to the sidebar, which also hands it to the MCP server; confirmation).
+  `bruno_openRequest` (Bruno editor plus sidebar reveal), `bruno_openCollection` (adds a
+  folder to the sidebar, which also hands it to the MCP server; confirmation) and
+  `bruno_openTransientRequest` (a new unsaved request in the Scratch collection, empty or filled
+  from a curl command through the sidebar's own curl parser, exactly as New Request does).
   `shared.ts` loads a collection through the watcher's own loaders by capturing the events a
   webview would get, and watches the runtime's IPC events by wrapping the two senders once.
 - **A skill** at `skills/bruno/SKILL.md` (`contributes.chatSkills`, VS Code 1.109+, ignored by
@@ -66,6 +68,8 @@ with the sample collection as the workspace folder:
 | List the requests with methods and URLs | Used the MCP server's `list_collections` and `list_requests` (the server was started by Copilot automatically); table of the five requests. 5 to 14 s. |
 | Create "Raw Body Probe" in `echo` (POST text to `{{host}}/raw-body`), open it | MCP `write_request` wrote `echo/Raw Body Probe.bru` (confirmed), the watcher put it in the sidebar, `bruno_openRequest` opened it in the Bruno editor. 8 s. |
 | Create, open, then send with Local and report the body | `write_request`, `bruno_openRequest`, `bruno_sendRequest` (two confirmations); answered 200 with `{"ok": true}`. 11 s. |
+| Open a new request from a multi-line curl command without saving it | `bruno_openTransientRequest` opened "Untitled 1" in the Scratch panel as POST to the URL with the text body. 17 s. |
+| Open a new empty GraphQL request | `bruno_openTransientRequest` with `type: graphql` opened "Untitled 2" with the GraphQL pane. 5 s. |
 
 A defect found and fixed during the last prompt: a Bruno editor showing the request switched to
 its loading state when the tool sent it and never left it, because the webview takes the

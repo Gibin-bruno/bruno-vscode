@@ -44,7 +44,8 @@
     "onLanguageModelTool:bruno_getContext",
     "onLanguageModelTool:bruno_sendRequest",
     "onLanguageModelTool:bruno_openRequest",
-    "onLanguageModelTool:bruno_openCollection"
+    "onLanguageModelTool:bruno_openCollection",
+    "onLanguageModelTool:bruno_openTransientRequest"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -160,6 +161,39 @@
           "required": [
             "path"
           ]
+        }
+      },
+      {
+        "name": "bruno_openTransientRequest",
+        "toolReferenceName": "bruno_openTransientRequest",
+        "displayName": "Bruno: New Request",
+        "userDescription": "Opens a new unsaved request in a Bruno request panel, empty or filled from a curl command.",
+        "modelDescription": "Opens a new unsaved request in a Bruno request panel, as Bruno's New Request does: empty of the given type, or an HTTP/GraphQL request filled from a curl command (method, URL, headers, body, basic auth). The user edits, sends and saves it into a collection from the panel. Use when the user wants to try a request or turn a curl command into one without adding a file to a collection; use the Bruno MCP write_request to create a request file. The opened request is not on disk, so bruno_sendRequest cannot send it.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(new-file)",
+        "tags": [
+          "bruno",
+          "api",
+          "http"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "curl": {
+              "type": "string",
+              "description": "A curl command to fill the request from. Line continuations are fine. When given, \"type\" is ignored."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "http",
+                "graphql",
+                "grpc",
+                "ws"
+              ],
+              "description": "Kind of empty request to open. Defaults to http."
+            }
+          }
         }
       }
     ],
