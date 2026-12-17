@@ -112,18 +112,29 @@ snapshot, cookies, OAuth2, encrypted env secrets); scratch requests under `globa
 
 ## Telemetry
 
-`src/extension/telemetry` is the only place that reports anything: an anonymous `start` event at
-most once a day (the day last reported is the `globalState` key `bruno.telemetry.lastStartDay`),
-as in the desktop app. It goes through `vscode.env.createTelemetryLogger`, so
-`telemetry.telemetryLevel` is honoured and the event is echoed to the "Extension Telemetry" output
-channel; the sender behind the logger is PostHog and also honours `bruno.telemetry.enabled`. Only
-an installed build made with `POSTHOG_API_KEY` in the environment (an esbuild `define`, as is
-`POSTHOG_HOST` for a project outside PostHog's US region) sends: a development or test host never
-does. The nightly workflow takes both from the repository's `POSTHOG_API_KEY` secret and
-`POSTHOG_HOST` variable. An event or property added there is also added to
-`telemetry.json` (what `code --telemetry` prints; the unit test compares the two) and to the
-README's Telemetry section. Nothing from a collection, request, response or store is ever a
-property.
+`src/extension/telemetry` is the only place that reports anything, and only anonymous usage data:
+`start` and `sidebar_shown` at most once a day each (`trackUsageOncePerDay`; the day last reported
+is a `globalState` key under `bruno.telemetry.lastDay.`), `command` with the command id and where
+it was run from (`trackCommand`), and `collection_created` / `collection_imported` /
+`collection_opened` (`trackUsage`). A property is a value the extension defines (a command id, a
+format): never a name, a path, anything typed, or anything from a collection, request, response
+or store.
+
+VS Code does not tell a handler where a command was run from, so `trackCommand` reads the
+command's first argument: a `{ invokedFrom }` object from a caller that is known (keybinding
+`args` and welcome links in `package.json`, the status bar items, a webview's message handler), a
+tree row from a context menu or inline button, nothing from the palette. A menu cannot pass an
+argument, so each sidebar title button runs `<id>.fromTitle`, hidden from the palette
+(`TITLE_BUTTON_COMMANDS` in `commands/sidebar-commands.ts`).
+
+Events go through `vscode.env.createTelemetryLogger`, so `telemetry.telemetryLevel` is honoured
+and each event is written to the extension host's telemetry log; the sender behind the logger is
+PostHog and also honours `bruno.telemetry.enabled`. Only an installed build made with
+`POSTHOG_API_KEY` in the environment (an esbuild `define`, as is `POSTHOG_HOST` for a project
+outside PostHog's US region) sends: a development or test host never does. The nightly workflow
+takes both from the repository's `POSTHOG_API_KEY` secret and `POSTHOG_HOST` variable. An event
+or property added is also added to `telemetry.json` (what `code --telemetry` prints; the unit test
+compares the two) and to the README's Telemetry section.
 
 ## Build, run, test
 

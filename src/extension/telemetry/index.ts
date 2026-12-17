@@ -1,12 +1,14 @@
 /**
- * Telemetry in Bruno is an anonymous visit counter, as in the desktop app: one `start` event
- * a day, carrying the properties listed in `setupTelemetry` and nothing else. No usage
- * analytics, no crash logs, nothing about collections, requests or responses.
+ * Telemetry in Bruno is anonymous usage data: a visit counter (one `start` event a day, as in
+ * the desktop app), which commands are run and where they are run from, and whether collections
+ * are created, imported or opened. An event carries identifiers the extension itself defines (a
+ * command id, a file format) and never anything the user typed, a name, a path, or anything from
+ * a collection, request or response. No crash logs.
  *
  * Events go through VS Code's telemetry logger, which holds them back unless the user's
  * `telemetry.telemetryLevel` allows usage data, strips whatever looks like a path, an email
- * or a secret, and echoes each event to the "Extension Telemetry" output channel. Every event
- * and property is declared in `telemetry.json` at the extension root, which is what
+ * or a secret, and writes each event to the extension host's telemetry log. Every event and
+ * property is declared in `telemetry.json` at the extension root, which is what
  * `code --telemetry` prints.
  */
 
@@ -15,8 +17,27 @@ import { PostHog } from 'posthog-node';
 
 // PostHog's US ingestion endpoint, where the desktop app reports; a project in another region is built with POSTHOG_HOST
 const DEFAULT_POSTHOG_HOST = 'https://us.i.posthog.com';
-const LAST_START_DAY_KEY = 'bruno.telemetry.lastStartDay';
+const LAST_DAY_KEY_PREFIX = 'bruno.telemetry.lastDay.';
 const START_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+
+const COMMAND_SOURCES = ['palette', 'title', 'item', 'keybinding', 'welcome', 'statusBar', 'webview'] as const;
+
+/**
+ * Where a command was run from. VS Code does not tell a handler, so a caller that is known says
+ * so in the command's argument: `package.json` for a keybinding or a welcome link, the status
+ * bar item, a webview's message handler. A view's title button has a command id of its own.
+ */
+export type CommandSource = typeof COMMAND_SOURCES[number];
+export interface CommandSourceArg {
+  invokedFrom: CommandSource;
+}
+
+export const isCommandSourceArg = (arg: unknown): arg is CommandSourceArg => {
+  return typeof arg === 'object' && arg !== null && COMMAND_SOURCES.includes((arg as CommandSourceArg).invokedFrom);
+};
+
+let logger: vscode.TelemetryLogger | undefined;
+let globalState: vscode.Memento | undefined;
 
 const isEnabledInSettings = (): boolean => {
   return vscode.workspace.getConfiguration('bruno.telemetry').get<boolean>('enabled', true);
@@ -36,7 +57,7 @@ function createPostHogSender(apiKey: string, host: string): vscode.TelemetrySend
       }
 
       if (!client) {
-        // An event is rare, so each one is sent as it comes instead of waiting for a batch
+        // Events are rare, so each one is sent as it comes instead of waiting for a batch
         client = new PostHog(apiKey, { host, flushAt: 1 });
       }
 
@@ -52,6 +73,47 @@ function createPostHogSender(apiKey: string, host: string): vscode.TelemetrySend
   };
 }
 
+/**
+ * Report something the user did. `data` holds only values the extension defines.
+ * Does nothing in a build or a host that does not report.
+ */
+export function trackUsage(eventName: string, data?: Record<string, string>): void {
+  if (logger) {
+    logger.logUsage(eventName, data);
+  }
+}
+
+/** Report an event the first time it happens on a day, for counting the days something is used. */
+export function trackUsageOncePerDay(eventName: string): void {
+  // The day is recorded only when the event is let through, so turning telemetry on later still counts it
+  if (!logger || !globalState || !logger.isUsageEnabled || !isEnabledInSettings()) {
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (globalState.get<string>(LAST_DAY_KEY_PREFIX + eventName) === today) {
+    return;
+  }
+
+  logger.logUsage(eventName);
+  void globalState.update(LAST_DAY_KEY_PREFIX + eventName, today);
+}
+
+/**
+ * Report a command run by the user. `arg` is the command's first argument: a source the caller
+ * stated, the tree row of a context menu or inline button, or nothing from the command palette.
+ */
+export function trackCommand(command: string, arg: unknown): void {
+  let source: CommandSource = 'palette';
+  if (isCommandSourceArg(arg)) {
+    source = arg.invokedFrom;
+  } else if (arg !== undefined && arg !== null) {
+    source = 'item';
+  }
+
+  trackUsage('command', { command, source });
+}
+
 export function setupTelemetry(context: vscode.ExtensionContext): void {
   const apiKey = process.env.POSTHOG_API_KEY;
 
@@ -61,7 +123,7 @@ export function setupTelemetry(context: vscode.ExtensionContext): void {
   }
 
   const host = process.env.POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
-  const logger = vscode.env.createTelemetryLogger(createPostHogSender(apiKey, host), {
+  const telemetryLogger = vscode.env.createTelemetryLogger(createPostHogSender(apiKey, host), {
     ignoreBuiltInCommonProperties: true,
     ignoreUnhandledErrors: true,
     additionalCommonProperties: {
@@ -71,25 +133,19 @@ export function setupTelemetry(context: vscode.ExtensionContext): void {
       appName: vscode.env.appName
     }
   });
+  logger = telemetryLogger;
+  globalState = context.globalState;
 
-  const trackStart = () => {
-    // The day is recorded only when the event is let through, so turning telemetry on later still counts it
-    if (!logger.isUsageEnabled || !isEnabledInSettings()) {
-      return;
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    if (context.globalState.get<string>(LAST_START_DAY_KEY) === today) {
-      return;
-    }
-
-    logger.logUsage('start');
-    void context.globalState.update(LAST_START_DAY_KEY, today);
-  };
-
-  trackStart();
+  trackUsageOncePerDay('start');
   // A window can stay open for days: the check repeats so each day it is open counts once
-  const startCheck = setInterval(trackStart, START_CHECK_INTERVAL_MS);
+  const startCheck = setInterval(() => trackUsageOncePerDay('start'), START_CHECK_INTERVAL_MS);
 
-  context.subscriptions.push(logger, { dispose: () => clearInterval(startCheck) });
+  context.subscriptions.push({
+    dispose: () => {
+      clearInterval(startCheck);
+      logger = undefined;
+      globalState = undefined;
+      telemetryLogger.dispose();
+    }
+  });
 }

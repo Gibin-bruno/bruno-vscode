@@ -43,14 +43,16 @@ The extension provides a comprehensive set of features for API development and t
 
 ## Telemetry
 
-Bruno for VS Code keeps an anonymous visit counter, like the Bruno desktop app. At most once a day it sends one `start` event with:
+Bruno for VS Code collects anonymous usage data, to learn how the extension is used:
 
-- the operating system the extension runs on (`darwin`, `win32` or `linux`)
-- the version of the Bruno extension
-- the name and version of the editor (for example Visual Studio Code 1.105.0)
-- the anonymous machine id your editor generates for telemetry
+- a visit count: one `start` event a day, like the Bruno desktop app
+- whether the Bruno sidebar was shown that day
+- which Bruno sidebar commands are run (plus Open Preferences and Open Global Environments), and where each is run from: the command palette, a button, a context menu, a keyboard shortcut
+- that a collection was created (and in which file format), imported (and from which kind of file, such as Postman or OpenAPI) or opened
 
-That is all. Bruno does not collect usage analytics, crash logs, or anything about your collections, requests, responses, environments or secrets.
+Every event carries the operating system the extension runs on, the version of the Bruno extension, the name and version of the editor, and the anonymous machine id your editor generates for telemetry.
+
+Bruno never collects names, file paths, URLs, anything you type, or anything from your collections, requests, responses, environments or secrets. It collects no crash logs.
 
 Bruno follows your editor's telemetry setting: nothing is sent unless `telemetry.telemetryLevel` is `all`. To keep the editor's telemetry on and turn off only Bruno's, set `bruno.telemetry.enabled` to `false`.
 

@@ -51,7 +51,7 @@
           "type": "boolean",
           "default": true,
           "scope": "application",
-          "markdownDescription": "Let Bruno send anonymous usage data: at most one event a day, with the operating system, the Bruno version and the editor's name and version. Nothing is sent when `#telemetry.telemetryLevel#` does not allow usage data. See [what Bruno collects](https://github.com/usebruno/bruno-vscode#telemetry).",
+          "markdownDescription": "Let Bruno send anonymous usage data: a daily visit count, which Bruno commands are run and where they are run from, and whether collections are created, imported or opened, with the operating system, the Bruno version and the editor's name and version. Never names, paths, or anything from a collection, request or response. Nothing is sent when `#telemetry.telemetryLevel#` does not allow usage data. See [what Bruno collects](https://github.com/usebruno/bruno-vscode#telemetry).",
           "tags": [
             "telemetry",
             "usesOnlineServices"
@@ -191,7 +191,7 @@
     "viewsWelcome": [
       {
         "view": "bruno.nativeSidebarView",
-        "contents": "No Bruno collections were found in the open folders.\n[Create Collection](command:bruno.sidebar.createCollection)\n[Open Collection](command:bruno.sidebar.openCollection)\n[Import Collection](command:bruno.sidebar.importCollection)",
+        "contents": "No Bruno collections were found in the open folders.\n[Create Collection](command:bruno.sidebar.createCollection?%7B%22invokedFrom%22%3A%22welcome%22%7D)\n[Open Collection](command:bruno.sidebar.openCollection?%7B%22invokedFrom%22%3A%22welcome%22%7D)\n[Import Collection](command:bruno.sidebar.importCollection?%7B%22invokedFrom%22%3A%22welcome%22%7D)",
         "when": "bruno.sidebar.empty"
       }
     ],
@@ -225,6 +225,12 @@
       },
       {
         "command": "bruno.newRequest",
+        "title": "New Request",
+        "category": "Bruno",
+        "icon": "$(add)"
+      },
+      {
+        "command": "bruno.newRequest.fromTitle",
         "title": "New Request",
         "category": "Bruno",
         "icon": "$(add)"
@@ -361,7 +367,19 @@
         "icon": "$(file-directory-create)"
       },
       {
+        "command": "bruno.sidebar.createCollection.fromTitle",
+        "title": "Create Collection",
+        "category": "Bruno",
+        "icon": "$(file-directory-create)"
+      },
+      {
         "command": "bruno.sidebar.importCollection",
+        "title": "Import Collection",
+        "category": "Bruno",
+        "icon": "$(file-symlink-directory)"
+      },
+      {
+        "command": "bruno.sidebar.importCollection.fromTitle",
         "title": "Import Collection",
         "category": "Bruno",
         "icon": "$(file-symlink-directory)"
@@ -373,7 +391,19 @@
         "icon": "$(search)"
       },
       {
+        "command": "bruno.sidebar.search.fromTitle",
+        "title": "Search Requests",
+        "category": "Bruno",
+        "icon": "$(search)"
+      },
+      {
         "command": "bruno.sidebar.clearSearch",
+        "title": "Clear Search",
+        "category": "Bruno",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "bruno.sidebar.clearSearch.fromTitle",
         "title": "Clear Search",
         "category": "Bruno",
         "icon": "$(clear-all)"
@@ -385,13 +415,31 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "bruno.sidebar.refresh.fromTitle",
+        "title": "Refresh Collections",
+        "category": "Bruno",
+        "icon": "$(refresh)"
+      },
+      {
         "command": "bruno.sidebar.collapseAll",
         "title": "Collapse All Collections",
         "category": "Bruno",
         "icon": "$(collapse-all)"
       },
       {
+        "command": "bruno.sidebar.collapseAll.fromTitle",
+        "title": "Collapse All Collections",
+        "category": "Bruno",
+        "icon": "$(collapse-all)"
+      },
+      {
         "command": "bruno.sidebar.openCollection",
+        "title": "Open Collection",
+        "category": "Bruno",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "bruno.sidebar.openCollection.fromTitle",
         "title": "Open Collection",
         "category": "Bruno",
         "icon": "$(folder-opened)"
@@ -530,42 +578,42 @@
           "group": "navigation"
         },
         {
-          "command": "bruno.sidebar.search",
+          "command": "bruno.sidebar.search.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "navigation@1"
         },
         {
-          "command": "bruno.sidebar.clearSearch",
+          "command": "bruno.sidebar.clearSearch.fromTitle",
           "when": "view == bruno.nativeSidebarView && bruno.sidebar.filtered",
           "group": "navigation@2"
         },
         {
-          "command": "bruno.sidebar.createCollection",
+          "command": "bruno.sidebar.createCollection.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "navigation@3"
         },
         {
-          "command": "bruno.sidebar.openCollection",
+          "command": "bruno.sidebar.openCollection.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "navigation@4"
         },
         {
-          "command": "bruno.sidebar.importCollection",
+          "command": "bruno.sidebar.importCollection.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "navigation@5"
         },
         {
-          "command": "bruno.newRequest",
+          "command": "bruno.newRequest.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "navigation@6"
         },
         {
-          "command": "bruno.sidebar.refresh",
+          "command": "bruno.sidebar.refresh.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "tree@1"
         },
         {
-          "command": "bruno.sidebar.collapseAll",
+          "command": "bruno.sidebar.collapseAll.fromTitle",
           "when": "view == bruno.nativeSidebarView",
           "group": "tree@2"
         }
@@ -828,6 +876,38 @@
         {
           "command": "bruno.sidebar.delete",
           "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.search.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.clearSearch.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.createCollection.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.openCollection.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.importCollection.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.newRequest.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.refresh.fromTitle",
+          "when": "false"
+        },
+        {
+          "command": "bruno.sidebar.collapseAll.fromTitle",
+          "when": "false"
         }
       ]
     },
@@ -897,35 +977,53 @@
       {
         "command": "bruno.sidebar.rename",
         "key": "f2",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       },
       {
         "command": "bruno.sidebar.delete",
         "key": "delete",
         "mac": "cmd+backspace",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       },
       {
         "command": "bruno.sidebar.copy",
         "key": "ctrl+c",
         "mac": "cmd+c",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       },
       {
         "command": "bruno.sidebar.paste",
         "key": "ctrl+v",
         "mac": "cmd+v",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       },
       {
         "command": "bruno.sidebar.moveUp",
         "key": "alt+up",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       },
       {
         "command": "bruno.sidebar.moveDown",
         "key": "alt+down",
-        "when": "focusedView == bruno.nativeSidebarView && !inputFocus"
+        "when": "focusedView == bruno.nativeSidebarView && !inputFocus",
+        "args": {
+          "invokedFrom": "keybinding"
+        }
       }
     ]
   },

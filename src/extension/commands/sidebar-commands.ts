@@ -40,6 +40,7 @@ import { convertToBruno, getImportedCollectionName, isUnbundledCollectionRoot, r
 import { readCollectionZip, writeCollectionZip, type CollectionZip } from '../utils/import-zip';
 import { parseCollection, parseFolder, parseRequest } from '../utils/parse';
 import { isMovable, shiftItem } from '../utils/reorder';
+import { isCommandSourceArg, trackCommand, trackUsage, type CommandSourceArg } from '../telemetry';
 
 import { Entity, NativeSidebarViewProvider, CollectionRoot, findCollectionConfig } from '../views/NativeSidebarViewProvider';
 
@@ -338,6 +339,22 @@ type SidebarCommands =
   | 'bruno.sidebar.revealInFileExplorer'
   | 'bruno.sidebar.revealInFileManager'
 
+/**
+ * Commands that are also a button in the view's title bar. The button runs `<id>.fromTitle`,
+ * hidden from the command palette, so its use can be told from the palette's: a menu cannot
+ * pass an argument.
+ */
+const TITLE_BUTTON_COMMANDS: ReadonlySet<SidebarCommands> = new Set([
+  'bruno.sidebar.search',
+  'bruno.sidebar.clearSearch',
+  'bruno.sidebar.createCollection',
+  'bruno.sidebar.openCollection',
+  'bruno.sidebar.importCollection',
+  'bruno.newRequest',
+  'bruno.sidebar.refresh',
+  'bruno.sidebar.collapseAll'
+]);
+
 type Copied = { uri: vscode.Uri; collection: CollectionRoot; type: Entity['type'] } | undefined;
 type SetCopyFn = (value: Copied) => void;
 type GetCopyFn = () => Copied;
@@ -364,13 +381,23 @@ export function registerSidebarCommands(
   const getCopy = (): Copied => copied;
 
   const register = (id: SidebarCommands, handler: (item?: Entity) => Promise<void> | void): void => {
-    context.subscriptions.push(vscode.commands.registerCommand(id, async (item?: Entity) => {
+    const run = async (arg?: Entity | CommandSourceArg): Promise<void> => {
+      // A row click opens what it points at; it is not a command the user picked
+      if (id !== 'bruno.sidebar.click') {
+        trackCommand(id, arg);
+      }
+
       try {
-        await handler(item);
+        await handler(isCommandSourceArg(arg) ? undefined : arg);
       } catch (err) {
         vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));
       }
-    }));
+    };
+
+    context.subscriptions.push(vscode.commands.registerCommand(id, run));
+    if (TITLE_BUTTON_COMMANDS.has(id)) {
+      context.subscriptions.push(vscode.commands.registerCommand(`${id}.fromTitle`, () => run({ invokedFrom: 'title' })));
+    }
   };
 
   register('bruno.sidebar.refresh', () => provider.refresh());
@@ -606,6 +633,7 @@ async function handleCreateCollection(
   await vscode.workspace.fs.createDirectory(dir);
   await writeCollectionConfig(dir, collectionName, format);
   await writeText(vscode.Uri.joinPath(dir, '.gitignore'), DEFAULT_GITIGNORE);
+  trackUsage('collection_created', { format });
   await showNewCollection(provider, treeView, openedCollections, dir);
 }
 
@@ -750,6 +778,7 @@ async function handleImportCollection(
         try {
           if (isZipCandidate(candidate)) {
             dirs.push(await writeCollectionZip(candidate.zip, location));
+            trackUsage('collection_imported', { source: 'zip' });
             continue;
           }
 
@@ -758,6 +787,7 @@ async function handleImportCollection(
           const { name } = converted.collection;
 
           dirs.push(written.dir);
+          trackUsage('collection_imported', { source: candidate.imported.source });
           skipped.push(...written.skipped.map((request) => `${name}: ${request}`));
 
           // Scripts the converter could not translate, and the like. Each goes to the Bruno log for the details.
@@ -1073,6 +1103,7 @@ async function handleOpenCollection(
       vscode.window.showInformationMessage(`"${shown.label}" is already shown from the workspace`);
     } else {
       await openedCollections.add(uri);
+      trackUsage('collection_opened');
     }
     lastOpened = uri;
   }

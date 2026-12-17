@@ -453,7 +453,7 @@ export class BrunoEditorProvider implements vscode.CustomTextEditorProvider {
         break;
 
       case 'sidebar:open-global-environments':
-        vscode.commands.executeCommand('bruno.openGlobalEnvironments');
+        vscode.commands.executeCommand('bruno.openGlobalEnvironments', { invokedFrom: 'webview' });
         break;
 
       case 'open-in-text-editor':

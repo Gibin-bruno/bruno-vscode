@@ -15,6 +15,7 @@ import collectionWatcher from '../app/collection-watcher';
 import { getCollectionFormat } from '../utils/filesystem';
 import { stateManager } from '../webview/state-manager';
 import { isDirty, saveDraft } from '../editors/dirty-state-manager';
+import { trackCommand } from '../telemetry';
 
 const { stringifyCollection } = require('@usebruno/filestore');
 
@@ -59,7 +60,8 @@ const ensureCollectionRootFile = async (collectionRoot: string): Promise<string>
 
 function registerGlobalEnvironmentCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
-    vscode.commands.registerCommand('bruno.openGlobalEnvironments', () => {
+    vscode.commands.registerCommand('bruno.openGlobalEnvironments', (arg?: unknown) => {
+      trackCommand('bruno.openGlobalEnvironments', arg);
       openGlobalEnvironmentsScreen(context);
     })
   );
@@ -241,7 +243,8 @@ export function registerMainCommands(context: vscode.ExtensionContext): void {
   registerGlobalEnvironmentCommands(context);
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('bruno.openPreferences', async () => {
+    vscode.commands.registerCommand('bruno.openPreferences', async (arg?: unknown) => {
+      trackCommand('bruno.openPreferences', arg);
       await openPreferencesPanel(context);
     })
   );

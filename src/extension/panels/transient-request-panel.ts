@@ -307,7 +307,7 @@ export async function openTransientRequestPanel(
           }
         }
         if (channel === 'sidebar:open-global-environments') {
-          vscode.commands.executeCommand('bruno.openGlobalEnvironments');
+          vscode.commands.executeCommand('bruno.openGlobalEnvironments', { invokedFrom: 'webview' });
         }
         // Handle save transient request — args[0] is the serialized item data
         if (channel === 'transient:save-request' && args?.[0]) {

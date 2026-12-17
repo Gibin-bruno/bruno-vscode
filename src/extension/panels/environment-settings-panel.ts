@@ -75,7 +75,7 @@ function handleIpcSend(channel: string, args: unknown[]): void {
       break;
 
     case 'sidebar:open-global-environments':
-      vscode.commands.executeCommand('bruno.openGlobalEnvironments');
+      vscode.commands.executeCommand('bruno.openGlobalEnvironments', { invokedFrom: 'webview' });
       break;
   }
 }

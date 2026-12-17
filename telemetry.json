@@ -2,27 +2,47 @@
   "events": {
     "bruno-api-client.bruno/start": {
       "comment": "Sent at most once a day, when the extension is active in a window. An anonymous visit counter.",
+      "owner": "Bruno"
+    },
+    "bruno-api-client.bruno/sidebar_shown": {
+      "comment": "Sent at most once a day, the first time the Bruno collections sidebar is shown.",
+      "owner": "Bruno"
+    },
+    "bruno-api-client.bruno/command": {
+      "comment": "Sent when a Bruno sidebar command, Open Preferences or Open Global Environments is run.",
       "owner": "Bruno",
-      "os": {
+      "command": {
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
-        "comment": "Platform of the machine the extension runs on: darwin, win32 or linux."
+        "comment": "Id of the command, for example bruno.sidebar.createCollection."
       },
-      "version": {
+      "source": {
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
-        "comment": "Version of the Bruno extension."
-      },
-      "vscodeVersion": {
-        "classification": "SystemMetaData",
-        "purpose": "FeatureInsight",
-        "comment": "Version of the editor the extension runs in."
-      },
-      "appName": {
-        "classification": "SystemMetaData",
-        "purpose": "FeatureInsight",
-        "comment": "Name of the editor the extension runs in, for example Visual Studio Code."
+        "comment": "Where the command was run from: palette, title (a button in the sidebar's title bar), item (a row's context menu or inline button), keybinding, welcome (a link in the empty sidebar), statusBar or webview."
       }
+    },
+    "bruno-api-client.bruno/collection_created": {
+      "comment": "Sent when a collection has been created.",
+      "owner": "Bruno",
+      "format": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "File format chosen for the collection: bru or yml."
+      }
+    },
+    "bruno-api-client.bruno/collection_imported": {
+      "comment": "Sent for each collection that has been imported.",
+      "owner": "Bruno",
+      "source": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Kind of file it was imported from: postman, insomnia, openapi, wsdl, opencollection, bruno or zip."
+      }
+    },
+    "bruno-api-client.bruno/collection_opened": {
+      "comment": "Sent for each existing collection opened from disk into the sidebar.",
+      "owner": "Bruno"
     }
   },
   "commonProperties": {
@@ -30,6 +50,26 @@
       "classification": "EndUserPseudonymizedInformation",
       "purpose": "FeatureInsight",
       "comment": "The anonymous machine id the editor generates for telemetry (vscode.env.machineId). It tells one installation from another and holds no personal information."
+    },
+    "os": {
+      "classification": "SystemMetaData",
+      "purpose": "FeatureInsight",
+      "comment": "Platform of the machine the extension runs on: darwin, win32 or linux."
+    },
+    "version": {
+      "classification": "SystemMetaData",
+      "purpose": "FeatureInsight",
+      "comment": "Version of the Bruno extension."
+    },
+    "vscodeVersion": {
+      "classification": "SystemMetaData",
+      "purpose": "FeatureInsight",
+      "comment": "Version of the editor the extension runs in."
+    },
+    "appName": {
+      "classification": "SystemMetaData",
+      "purpose": "FeatureInsight",
+      "comment": "Name of the editor the extension runs in, for example Visual Studio Code."
     }
   }
 }

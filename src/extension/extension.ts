@@ -43,7 +43,7 @@ import { registerTreeCommands, registerMainCommands } from './commands';
 import { registerDirtyStateHandlers, registerSaveHandler } from './editors/dirty-state-manager';
 import { createOAuth2UriHandler } from './ipc/network/authorize-user-in-system-browser';
 import { openTransientRequestPanel } from './panels/transient-request-panel';
-import { setupTelemetry } from './telemetry';
+import { setupTelemetry, trackUsageOncePerDay } from './telemetry';
 
 import type { NewTransientRequest } from '../utils/collection';
 
@@ -216,6 +216,8 @@ export function activate(context: vscode.ExtensionContext): void {
     dragAndDropController: new SidebarDragAndDropController(nativeSidebarProvider)
   });
   context.subscriptions.push(nativeSidebarView, nativeSidebarProvider, openedCollections);
+  context.subscriptions.push(nativeSidebarView.onDidChangeVisibility(trackSidebarShown));
+  trackSidebarShown(nativeSidebarView);
   registerSidebarCommands(context, nativeSidebarProvider, nativeSidebarView, openedCollections);
   carryOverLegacyOpenedCollections(context, openedCollections);
 }
@@ -240,13 +242,19 @@ function carryOverLegacyOpenedCollections(context: vscode.ExtensionContext, open
   })();
 }
 
+function trackSidebarShown({ visible }: { visible: boolean }): void {
+  if (visible) {
+    trackUsageOncePerDay('sidebar_shown');
+  }
+}
+
 function setupPreferences() {
   const preferences = vscode.window.createStatusBarItem('bruno.preferences', vscode.StatusBarAlignment.Left, 100);
 
   preferences.name = 'Bruno Preferences';
   preferences.text = '$(settings-gear) Bruno';
   preferences.tooltip = 'Bruno Preferences';
-  preferences.command = 'bruno.openPreferences';
+  preferences.command = { command: 'bruno.openPreferences', title: 'Bruno Preferences', arguments: [{ invokedFrom: 'statusBar' }] };
   preferences.accessibilityInformation = { label: 'Bruno Preferences', role: 'button' };
   preferences.show();
 
@@ -259,7 +267,7 @@ function setupGlobalEnvironments() {
   globalEnvironments.name = 'Bruno Global Environments';
   globalEnvironments.text = '$(globe)';
   globalEnvironments.tooltip = 'Bruno Global Environments';
-  globalEnvironments.command = 'bruno.openGlobalEnvironments';
+  globalEnvironments.command = { command: 'bruno.openGlobalEnvironments', title: 'Bruno Global Environments', arguments: [{ invokedFrom: 'statusBar' }] };
   globalEnvironments.accessibilityInformation = { label: 'Bruno Global Environments', role: 'button' };
   globalEnvironments.show();
 
