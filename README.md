@@ -54,7 +54,7 @@ That is all. Bruno does not collect usage analytics, crash logs, or anything abo
 
 Bruno follows your editor's telemetry setting: nothing is sent unless `telemetry.telemetryLevel` is `all`. To keep the editor's telemetry on and turn off only Bruno's, set `bruno.telemetry.enabled` to `false`.
 
-To see exactly what is sent, run **Developer: Set Log Level...** and set it to **Trace**, then open the **Extension Telemetry** output channel. `code --telemetry` lists every event the extension can send; they are declared in [telemetry.json](telemetry.json).
+To see exactly what is sent, run **Developer: Set Log Level...** and set it to **Trace**, then run **Developer: Open Logs Folder** and open `extHostTelemetry.log` in the window's `exthost` folder: every event is written there as it is sent. `code --telemetry` lists every event the extension can send; they are declared in [telemetry.json](telemetry.json).
 
 ## Related Projects
 
